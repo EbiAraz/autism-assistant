@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from data_loader import _merge_fields, load_samples_fa
+from app.models.dataset import _merge_fields, load_samples_fa
 
 
 def test_merge_fields_combines_non_empty_values():

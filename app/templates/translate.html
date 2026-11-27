@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/selectors.html" import limit_input %}
+{% block title %}Translate / Export · Autism Assistant{% endblock %}
+{% block content %}
+<h1>Translate / Export</h1>
+<p class="caption">
+  Export English MentalChat16K utterances, then translate with GPT-4+
+  using the semantic Persian prompt.
+</p>
+
+{% if message %}
+<div class="alert alert-ok">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>1 · Translation prompt</h2>
+  {% if prompt_text %}
+  <pre>{{ prompt_text }}</pre>
+  {% else %}
+  <div class="alert alert-err">Missing prompt file: {{ prompt_path }}</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>2 · Export English records</h2>
+  <form method="post" action="/translate/export">
+    {{ limit_input(value=limit) }}
+    <div class="field">
+      <label for="out_path">Export path</label>
+      <input type="text" name="out_path" id="out_path" value="{{ out_path }}" />
+    </div>
+    <button class="btn" type="submit">Export for translation</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>3 · Save Persian dataset</h2>
+  <p>After translation (GPT-4+), save JSONL as:</p>
+  <pre>{{ persian_path }}</pre>
+  <p>Each line:</p>
+  <pre>{"idx": 0, "text": "…Persian utterance…"}</pre>
+  <div class="alert {% if fa_ready %}alert-ok{% else %}alert-info{% endif %}">
+    {% if fa_ready %}Persian dataset found{% else %}Persian dataset not found yet{% endif %}
+  </div>
+  {% if sample_fixture %}
+  <p>Smoke-test fixture available: <code>{{ sample_fixture }}</code></p>
+  {% endif %}
+</div>
+{% endblock %}

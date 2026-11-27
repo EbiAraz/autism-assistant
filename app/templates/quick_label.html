@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "partials/selectors.html" import model_selector, fact_lang_selector, dataset_selector, limit_input %}
+{% from "partials/label_result.html" import label_result %}
+{% block title %}Quick Label · Autism Assistant{% endblock %}
+{% block content %}
+<h1>Quick Label</h1>
+<p class="caption">Score one utterance against autism fact categories.</p>
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+{% if warning %}
+<div class="alert alert-warn">{{ warning }}</div>
+{% endif %}
+
+<form method="post" action="/quick-label" class="card">
+  <div class="grid-2">
+    <div>
+      {{ model_selector(selected=form.model_key, models=embed_models) }}
+      {{ fact_lang_selector(selected=form.fact_lang) }}
+      {{ dataset_selector(prefix="ql", source=form.dataset_source, custom_path=form.dataset_path or "") }}
+      {{ limit_input(value=form.limit) }}
+    </div>
+    <div>
+      <div class="field">
+        <label>
+          <input type="checkbox" name="use_samples" value="1" {% if form.use_samples %}checked{% endif %} />
+          Pick from dataset samples
+        </label>
+      </div>
+      {% if samples %}
+      <div class="field">
+        <label for="sample_idx">Sample</label>
+        <select name="sample_idx" id="sample_idx">
+          {% for s in samples %}
+          <option value="{{ loop.index0 }}"
+                  {% if form.sample_idx == loop.index0 %}selected{% endif %}>
+            #{{ s.idx }}: {{ s.preview }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <script id="ql-samples-json" type="application/json">{{ samples | map(attribute="text") | list | tojson }}</script>
+      <script>
+        (function () {
+          const sel = document.getElementById("sample_idx");
+          const ta = document.getElementById("text");
+          const raw = document.getElementById("ql-samples-json");
+          if (!sel || !ta || !raw) return;
+          let texts = [];
+          try { texts = JSON.parse(raw.textContent || "[]"); } catch (e) { texts = []; }
+          sel.addEventListener("change", function () {
+            const i = parseInt(sel.value, 10);
+            if (!isNaN(i) && texts[i] != null) ta.value = texts[i];
+          });
+        })();
+      </script>
+      {% endif %}
+      <div class="field">
+        <label for="text">Text to label</label>
+        <textarea name="text" id="text" required>{{ form.text }}</textarea>
+      </div>
+      <button class="btn" type="submit">Analyze</button>
+    </div>
+  </div>
+</form>
+
+{% if result %}
+{{ label_result(result, categories, score_rows) }}
+{% endif %}
+
+{% if sample_meta %}
+<details class="card">
+  <summary>Sample metadata</summary>
+  <pre>{{ sample_meta | tojson(indent=2) }}</pre>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,14 +1,18 @@
 import numpy as np
-from facts import CATEGORY_KEYS
-from labeler import SemanticLabeler, apply_e5_prefix, resolve_model
+
+from app.models.facts import CATEGORY_KEYS
+from app.models.labeler import SemanticLabeler, apply_e5_prefix, resolve_model
 
 
 def test_assign_labels_multi_label():
     dummy = type("Dummy", (), {"cat_keys": CATEGORY_KEYS})()
-    scores = np.array([
-        [0.1, 0.5, 0.4],
-        [0.35, 0.2, 0.1],
-    ], dtype=float)
+    scores = np.array(
+        [
+            [0.1, 0.5, 0.4],
+            [0.35, 0.2, 0.1],
+        ],
+        dtype=float,
+    )
 
     result = SemanticLabeler.assign_labels(dummy, scores, threshold=0.3, multi_label=True)
     assert result[0]["top_label"] == CATEGORY_KEYS[1]
@@ -21,7 +25,9 @@ def test_assign_labels_none_when_not_confident():
     dummy = type("Dummy", (), {"cat_keys": CATEGORY_KEYS})()
     scores = np.array([[0.1, 0.2, 0.3]], dtype=float)
 
-    result = SemanticLabeler.assign_labels(dummy, scores, threshold=0.5, multi_label=False)
+    result = SemanticLabeler.assign_labels(
+        dummy, scores, threshold=0.5, multi_label=False
+    )
     assert result[0]["labels"] == ["NONE"]
 
 

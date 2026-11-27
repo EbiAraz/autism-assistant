@@ -7,15 +7,25 @@ This repository implements the data preparation stage: loading **MentalChat16K**
 semantically labeling samples against 7 autism fact categories (A–G), running **gap analysis**, and comparing
 embedding models for reliability.
 
+## Architecture
+
+FastAPI MVC app with Jinja2 templates:
+
+- `app/controllers/` — HTTP routes
+- `app/services/` — pipeline, comparison, export, jobs, caching
+- `app/models/` — domain logic (dataset, facts, labeler, gap report, comparison)
+- `app/core/config.py` — central settings
+- `main.py` — CLI for a single pipeline run
+
 ## Pipeline
 
-1. `data_loader.py` — Load English `ShenLab/MentalChat16K` or a local Persian JSONL/CSV.
-2. `facts.py` — Categories A–G with bilingual prototypes; filter with `en` / `fa` / `both`.
-3. `labeler.py` — Multilingual embeddings + cosine similarity labeling.
-4. `gap_analysis.py` — Distribution, score stats, weak/strong categories, chart.
-5. `main.py` — Single-run orchestration.
-6. `compare_runs.py` — Five-way model/language comparison.
-7. `export_for_translation.py` + `prompts/semantic_persian_translation.txt` — Export EN records and translate to FA (GPT-4+).
+1. `app.models.dataset` — Load English `ShenLab/MentalChat16K` or a local Persian JSONL/CSV.
+2. `app.models.facts` — Categories A–G with bilingual prototypes; filter with `en` / `fa` / `both`.
+3. `app.models.labeler` — Multilingual embeddings + cosine similarity labeling.
+4. `app.models.gap_report` — Distribution, score stats, weak/strong categories, chart.
+5. `main.py` / `app.services.pipeline_service` — Single-run orchestration.
+6. `app.services.comparison_service` — Five-way model/language comparison.
+7. `app.services.export_service` + `prompts/semantic_persian_translation.txt` — Export EN records and translate to FA (GPT-4+).
 
 ## Supported embedding models
 
@@ -45,28 +55,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Translate dataset to Persian
-
-```bash
-# 1) Export English utterances for translation
-python export_for_translation.py --limit 500
-
-# 2) Translate each record with GPT-4+ using:
-#    prompts/semantic_persian_translation.txt
-#    Keep idx; write Persian text into data/mentalchat16k_fa.jsonl
-```
-
-Schema for `data/mentalchat16k_fa.jsonl` (one JSON object per line):
-
-```json
-{"idx": 0, "text": "…Persian utterance…"}
-```
-
-A tiny smoke-test fixture lives at `tests/fixtures/mentalchat16k_fa.sample.jsonl`.
-
 ## UI (recommended launcher)
-
-The project stays modular; use the browser UI to run stages without memorizing CLI flags:
 
 ```bash
 # Windows
@@ -74,19 +63,32 @@ The project stays modular; use the browser UI to run stages without memorizing C
 # or
 launch_ui.bat
 # or
-streamlit run ui.py
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
+Open http://127.0.0.1:8000
 
 | Page | Purpose |
 |------|---------|
-| Home (`ui.py`) | Module overview + dataset status |
+| Home (`/`) | Module overview + dataset status |
 | Quick Label | Interactive single-text labeling |
 | Run Pipeline | Full single-config labeling + gap analysis |
 | Compare Models | Five-way model comparison matrix |
 | Results | Browse outputs / reports / charts |
 | Translate / Export | Export EN records + translation prompt |
 
-UI code: `ui.py`, `pages/`, shared helpers in `ui_lib/`.
+## Translate dataset to Persian
+
+Use **Translate / Export** in the UI, or call the export service programmatically.
+After translation (GPT-4+ with `prompts/semantic_persian_translation.txt`), save:
+
+`data/mentalchat16k_fa.jsonl`
+
+```json
+{"idx": 0, "text": "…Persian utterance…"}
+```
+
+A tiny smoke-test fixture lives at `tests/fixtures/mentalchat16k_fa.sample.jsonl`.
 
 ## Run (single configuration, CLI)
 
@@ -105,24 +107,10 @@ python main.py --limit 100
 python main.py --limit 0
 ```
 
-## Run (all 5 comparisons, CLI)
-
-```bash
-# Runs 1-3 use the English dataset (no FA file needed).
-# Runs 4-5 require data/mentalchat16k_fa.jsonl.
-python compare_runs.py --limit 500
-
-# Smoke test with the sample fixture (only FA-dataset runs use it)
-python compare_runs.py --limit 5 --dataset-path tests/fixtures/mentalchat16k_fa.sample.jsonl --only 4
-
-# Skip runs that already have outputs
-python compare_runs.py --skip-existing
-```
-
 Outputs:
 
 - Single run → `outputs/` (or `--out` dir): `labeled.csv`, `scores.npy`, `gap_analysis.*`, `run_meta.json`
-- Comparison → `outputs/comparison/`: per-run folders + `comparison_report.md`, `comparison_summary.csv`, `comparison_shares.png`
+- Comparison (via UI) → `outputs/comparison/`: per-run folders + `comparison_report.md`, `comparison_summary.csv`, `comparison_shares.png`
 
 ## Tests / CI
 
@@ -144,7 +132,7 @@ GitHub Actions runs pytest on `push` / `pull_request` to `main`.
 | F | Diagnosis & Support | 6 |
 | G | Autism Knowledge & Awareness | 14 |
 
-(Full facts are defined in `facts.py`. Expert-updated facts can replace this file when ready.)
+(Full facts are defined in `app/models/facts.py`. Expert-updated facts can replace this file when ready.)
 
 ## Notes
 

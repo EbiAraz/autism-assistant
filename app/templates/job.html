@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "partials/gap_summary.html" import gap_summary %}
+{% block title %}Job {{ job.id }} · Autism Assistant{% endblock %}
+{% block head %}
+<script src="/static/js/job_poll.js" defer></script>
+{% endblock %}
+{% block content %}
+<div id="job-page" data-job-id="{{ job.id }}">
+  <h1>Job · {{ job.kind }}</h1>
+  <p class="caption">ID: <code>{{ job.id }}</code></p>
+
+  <div class="card">
+    <p><strong>Status:</strong> <span id="job-status">{{ job.status }}</span></p>
+    <p id="job-message">{{ job.message }}</p>
+    <div class="progress"><span id="job-progress-bar" style="width: {{ (job.progress * 100) | int }}%;"></span></div>
+    <div id="job-result">
+      {% if job.status == "done" %}
+      <div class="alert alert-ok">Job complete.</div>
+      {% if job.result and job.result.redirect %}
+      <p><a class="btn" href="{{ job.result.redirect }}">View results</a></p>
+      {% else %}
+      <p><a class="btn" href="/results">Browse results</a></p>
+      {% endif %}
+      {% elif job.status == "error" %}
+      <div class="alert alert-err">Error: {{ job.error }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if job.status == "done" and job.result and job.result.report %}
+  <h2>Gap summary</h2>
+  {{ gap_summary(job.result.report, chart_id="job-gap-chart") }}
+  {% endif %}
+
+  {% if job.status == "done" and job.result and job.result.md_html %}
+  <div class="card markdown-body">
+    {{ job.result.md_html | safe }}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

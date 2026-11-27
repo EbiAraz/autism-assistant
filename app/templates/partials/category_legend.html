@@ -1,0 +1,13 @@
+{% macro category_legend(titles) %}
+<div class="card">
+  <h3>Categories A–G</h3>
+  <table>
+    <thead><tr><th>Category</th><th>Title (EN / FA)</th></tr></thead>
+    <tbody>
+      {% for key, title in titles.items() %}
+      <tr><td>{{ key }}</td><td>{{ title }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

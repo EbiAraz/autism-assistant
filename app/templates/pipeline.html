@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "partials/selectors.html" import model_selector, fact_lang_selector, dataset_selector, limit_input %}
+{% block title %}Run Pipeline · Autism Assistant{% endblock %}
+{% block content %}
+<h1>Run Pipeline</h1>
+<p class="caption">One model × one fact language × one dataset → labeled CSV + gap report.</p>
+
+{% if warning %}
+<div class="alert alert-warn">{{ warning }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/pipeline" class="card">
+  <div class="grid-2">
+    <div>
+      {{ model_selector(selected=form.model_key, models=embed_models) }}
+      {{ fact_lang_selector(selected=form.fact_lang) }}
+      {{ dataset_selector(prefix="rp", source=form.dataset_source, custom_path=form.dataset_path or "") }}
+      {{ limit_input(value=form.limit) }}
+    </div>
+    <div>
+      <div class="field">
+        <label for="out_name">Output folder name</label>
+        <input type="text" name="out_name" id="out_name" value="{{ form.out_name }}" />
+      </div>
+      <p><strong>Will write to:</strong> <code>{{ out_dir }}</code></p>
+      <button class="btn" type="submit">Start pipeline</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

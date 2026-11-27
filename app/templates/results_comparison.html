@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Comparisons · Results{% endblock %}
+{% block content %}
+<h1>Results · Comparisons</h1>
+<p class="caption">Aggregate five-way comparison outputs.</p>
+
+<div class="tabs">
+  <a href="/results">Single runs</a>
+  <a href="/results/comparison" class="active">Comparisons</a>
+</div>
+
+{% if not bundle %}
+<div class="alert alert-info">No comparison outputs yet. Use <a href="/compare">Compare Models</a>.</div>
+{% else %}
+  {% if bundle.table %}
+  <div class="card" style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          {% for col in bundle.table_columns %}
+          <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in bundle.table %}
+        <tr>
+          {% for col in bundle.table_columns %}
+          <td>{{ row.get(col, "") }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if bundle.chart_url %}
+  <div class="card">
+    <img class="chart" src="{{ bundle.chart_url }}" alt="Comparison shares chart" />
+  </div>
+  {% endif %}
+
+  {% if bundle.md_html %}
+  <div class="card markdown-body">
+    {{ bundle.md_html | safe }}
+  </div>
+  {% endif %}
+
+  {% if bundle.sub_runs %}
+  <div class="card">
+    <h3>Per-run folders</h3>
+    <ul>
+      {% for name in bundle.sub_runs %}
+      <li><code>{{ name }}</code></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Results · Autism Assistant{% endblock %}
+{% block content %}
+<h1>Results</h1>
+<p class="caption">Inspect labeled CSVs, gap reports, and comparison summaries.</p>
+
+<div class="tabs">
+  <a href="/results" class="{% if tab == 'single' %}active{% endif %}">Single runs</a>
+  <a href="/results/comparison" class="{% if tab == 'compare' %}active{% endif %}">Comparisons</a>
+</div>
+
+{% if tab == "single" %}
+  {% if not runs %}
+  <div class="alert alert-info">No run outputs yet. Use <a href="/pipeline">Run Pipeline</a> first.</div>
+  {% else %}
+  <div class="card">
+    <h2>Output folders</h2>
+    <ul>
+      {% for r in runs %}
+      <li><a href="/results/runs/{{ r.name }}">{{ r.relative }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

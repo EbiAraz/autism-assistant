@@ -1,0 +1,44 @@
+{% macro label_result(result, categories, score_rows) %}
+{% set top = result.top_label %}
+{% set title = categories.get(top, {}).get("title_en", top) %}
+<div class="card">
+  <div class="grid-2">
+    <div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Top category</div>
+          <div class="value">{{ top }} — {{ title }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Top score</div>
+          <div class="value">{{ "%.4f"|format(result.top_score) }}</div>
+        </div>
+      </div>
+      <p><strong>Labels:</strong> {{ result.labels | join(", ") }}</p>
+      {% if result.confident %}
+      <span class="badge badge-ok">Confident</span>
+      {% else %}
+      <span class="badge badge-warn">Below confidence threshold</span>
+      {% endif %}
+    </div>
+    <div>
+      <div class="chart-wrap">
+        <canvas id="label-score-chart"
+          data-chart='{{ {"labels": score_rows | map(attribute="Category") | list, "values": score_rows | map(attribute="Score") | list, "label": "Score"} | tojson }}'></canvas>
+      </div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Category</th><th>Title</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for row in score_rows %}
+      <tr>
+        <td>{{ row.Category }}</td>
+        <td>{{ row.Title }}</td>
+        <td>{{ "%.4f"|format(row.Score) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

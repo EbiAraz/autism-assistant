@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/gap_summary.html" import gap_summary %}
+{% block title %}Run {{ name }} · Results{% endblock %}
+{% block content %}
+<h1>Results · {{ name }}</h1>
+<p class="caption"><code>{{ bundle.relative }}</code></p>
+
+<div class="tabs">
+  <a href="/results" class="active">Single runs</a>
+  <a href="/results/comparison">Comparisons</a>
+</div>
+
+{% if bundle.meta %}
+<div class="card">
+  <h3>Run metadata</h3>
+  <pre>{{ bundle.meta | tojson(indent=2) }}</pre>
+</div>
+{% endif %}
+
+{% if bundle.report %}
+{{ gap_summary(bundle.report, chart_id="run-gap-chart") }}
+{% endif %}
+
+{% if bundle.chart_url %}
+<div class="card">
+  <img class="chart" src="{{ bundle.chart_url }}" alt="Gap distribution chart" />
+</div>
+{% endif %}
+
+{% if bundle.labeled_preview %}
+<div class="card">
+  <h3>Labeled samples</h3>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          {% for col in bundle.labeled_columns %}
+          <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in bundle.labeled_preview %}
+        <tr>
+          {% for col in bundle.labeled_columns %}
+          <td>{{ row.get(col, "") }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if bundle.download_url %}
+  <p style="margin-top:1rem;"><a class="btn btn-secondary" href="{{ bundle.download_url }}">Download labeled.csv</a></p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if bundle.md_html %}
+<details class="card">
+  <summary>Markdown report</summary>
+  <div class="markdown-body">{{ bundle.md_html | safe }}</div>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-from facts import CATEGORY_KEYS, FACTS, get_prototypes
+from app.models.facts import CATEGORY_KEYS, FACTS, get_prototypes
 
 
 def test_get_prototypes_count_both():

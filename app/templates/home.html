@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "partials/category_legend.html" import category_legend %}
+{% block title %}Home · Autism Assistant{% endblock %}
+{% block content %}
+<h1>Autism Assistant</h1>
+<p class="caption">
+  Semantic labeling &amp; gap analysis for MentalChat16K × autism facts (A–G).
+  Modular pipeline with a browser UI to run, compare, and inspect results.
+</p>
+
+<div class="card">
+  <h2>Launch checklist</h2>
+  <ol>
+    <li>Activate the venv and install deps (<code>pip install -r requirements.txt</code>).</li>
+    <li>Open this UI with <code>uvicorn app.main:app --reload</code> or <code>launch_ui.ps1</code>.</li>
+    <li>Use the navigation links above to run each stage.</li>
+  </ol>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <h3>1 · Quick Label</h3>
+    <p>Paste text or pick a sample and score categories interactively.</p>
+    <p><a href="/quick-label">Open →</a></p>
+  </div>
+  <div class="card">
+    <h3>2 · Run Pipeline</h3>
+    <p>Full labeling + gap analysis for one model / fact-language setup.</p>
+    <p><a href="/pipeline">Open →</a></p>
+  </div>
+  <div class="card">
+    <h3>3 · Compare Models</h3>
+    <p>Run the five-way MiniLM / bge-m3 / e5-large comparison matrix.</p>
+    <p><a href="/compare">Open →</a></p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Project modules</h3>
+    <table>
+      <thead><tr><th>Module</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>app.models.dataset</code></td><td>EN / FA dataset loading</td></tr>
+        <tr><td><code>app.models.facts</code></td><td>Autism prototypes A–G</td></tr>
+        <tr><td><code>app.models.labeler</code></td><td>Embeddings + cosine labeling</td></tr>
+        <tr><td><code>app.models.gap_report</code></td><td>Reports &amp; charts</td></tr>
+        <tr><td><code>main.py</code></td><td>Single-run CLI orchestrator</td></tr>
+        <tr><td><code>app.services.comparison_service</code></td><td>5-way comparison</td></tr>
+        <tr><td><code>app.services.export_service</code></td><td>EN → FA export helper</td></tr>
+        <tr><td><code>app/</code></td><td>FastAPI MVC UI</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Current defaults</h3>
+    <p><strong>Default model:</strong> {{ defaults.model_key }}</p>
+    <p><strong>HF id:</strong> {{ defaults.model_name }}</p>
+    <p><strong>Threshold:</strong> {{ defaults.threshold }}</p>
+    <p><strong>Outputs:</strong> {{ defaults.output_dir }}</p>
+    <p><strong>Persian dataset:</strong>
+      {% if defaults.fa_ready %}ready{% else %}missing — use Translate / Export page{% endif %}
+    </p>
+  </div>
+</div>
+
+{{ category_legend(titles) }}
+
+<div class="alert alert-info">
+  Tip: keep heavy model downloads on GPU if available.
+  For a smoke test, choose the tiny Persian sample fixture and limit=5.
+</div>
+{% endblock %}

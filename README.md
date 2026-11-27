@@ -5,14 +5,15 @@ This repository implements the data preparation stage: loading the **MentalChat1
 semantically labeling samples (via semantic similarity) based on 7 autism fact categories (A through G), and performing a **gap analysis**
 to identify strong and weak categories before training the final model.
 
+See [README_en.md](README_en.md) for the full English guide (FastAPI MVC UI, comparison matrix, CLI).
+
 ## Pipeline
 
-1. `data_loader.py` — Downloads `ShenLab/MentalChat16K` from Hugging Face and merges fields into a single utterance.
-2. `facts.py` — 7 categories (A–G), each with several reference facts serving as semantic **prototypes**.
-3. `labeler.py` — Multilingual embeddings (`paraphrase-multilingual-MiniLM-L12-v2`), computes cosine similarity
-   between each sample and the prototypes, and assigns a top-1 label (with optional multi-label using a threshold).
-4. `gap_analysis.py` — Category distribution, mean/variance of scores, identification of strong/weak categories, and a chart.
-5. `main.py` — Orchestrates all stages with a single command.
+1. `app.models.dataset` — Downloads `ShenLab/MentalChat16K` from Hugging Face and merges fields into a single utterance.
+2. `app.models.facts` — 7 categories (A–G), each with several reference facts serving as semantic **prototypes**.
+3. `app.models.labeler` — Multilingual embeddings, cosine similarity labeling (top-1 + optional multi-label).
+4. `app.models.gap_report` — Category distribution, mean/variance of scores, strong/weak categories, chart.
+5. `main.py` — CLI orchestrator for a single configuration.
 
 ## Install
 
@@ -25,13 +26,17 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-# Full run on the first 500 samples (default config.py for quick CPU testing)
+# Web UI (recommended)
+.\launch_ui.ps1
+# or: uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# CLI — first 500 samples (default config)
 python main.py
 
-# Run on the entire dataset
+# Full dataset
 python main.py --limit 0
 
-# Limited run for smoke testing
+# Smoke test
 python main.py --limit 100
 ```
 
@@ -50,7 +55,7 @@ Outputs are written to the `outputs/` folder: `labeled.csv`, `gap_analysis.md`,
 | F | Diagnosis & Support | 6 |
 | G | Autism Knowledge & Awareness | 14 |
 
-(Full facts are defined in `facts.py`.)
+(Full facts are defined in `app/models/facts.py`.)
 
 ## Notes
 

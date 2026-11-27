@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Autism Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="/static/js/charts.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% set path = request.url.path %}
+  <nav class="topnav">
+    <a class="brand" href="/">Autism Assistant</a>
+    <a href="/" class="{% if path == '/' %}active{% endif %}">Home</a>
+    <a href="/quick-label" class="{% if path.startswith('/quick-label') %}active{% endif %}">Quick Label</a>
+    <a href="/pipeline" class="{% if path.startswith('/pipeline') %}active{% endif %}">Run Pipeline</a>
+    <a href="/compare" class="{% if path.startswith('/compare') %}active{% endif %}">Compare Models</a>
+    <a href="/results" class="{% if path.startswith('/results') %}active{% endif %}">Results</a>
+    <a href="/translate" class="{% if path.startswith('/translate') %}active{% endif %}">Translate / Export</a>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="footer">Semantic labeling &amp; gap analysis · MentalChat16K × autism facts A–G</div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

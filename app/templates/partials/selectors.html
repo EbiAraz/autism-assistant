@@ -1,0 +1,49 @@
+{% macro model_selector(name="model_key", selected="minilm", models=None) %}
+<div class="field">
+  <label for="{{ name }}">Embedding model</label>
+  <select name="{{ name }}" id="{{ name }}">
+    {% for key, meta in models.items() %}
+    <option value="{{ key }}" {% if key == selected %}selected{% endif %}>
+      {{ key }} — {{ meta.name }}
+    </option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro fact_lang_selector(name="fact_lang", selected="en", allow_both=true) %}
+<div class="field">
+  <label for="{{ name }}">Fact language (prototypes)</label>
+  <select name="{{ name }}" id="{{ name }}">
+    <option value="en" {% if selected == "en" %}selected{% endif %}>en</option>
+    <option value="fa" {% if selected == "fa" %}selected{% endif %}>fa</option>
+    {% if allow_both %}
+    <option value="both" {% if selected == "both" %}selected{% endif %}>both</option>
+    {% endif %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro dataset_selector(prefix="ds", source="en", custom_path="") %}
+<div class="field">
+  <label for="{{ prefix }}_source">Dataset</label>
+  <select name="dataset_source" id="{{ prefix }}_source"
+          onchange="document.getElementById('{{ prefix }}_custom_wrap').style.display = (this.value === 'custom') ? 'block' : 'none';">
+    <option value="en" {% if source == "en" %}selected{% endif %}>English MentalChat16K (Hugging Face)</option>
+    <option value="fa" {% if source == "fa" %}selected{% endif %}>Persian JSONL (data/mentalchat16k_fa.jsonl)</option>
+    <option value="sample" {% if source == "sample" %}selected{% endif %}>Tiny Persian sample (tests/fixtures)</option>
+    <option value="custom" {% if source == "custom" %}selected{% endif %}>Custom file path</option>
+  </select>
+</div>
+<div class="field" id="{{ prefix }}_custom_wrap" style="display: {% if source == 'custom' %}block{% else %}none{% endif %};">
+  <label for="{{ prefix }}_custom">Custom dataset path</label>
+  <input type="text" name="dataset_path" id="{{ prefix }}_custom" value="{{ custom_path }}" />
+</div>
+{% endmacro %}
+
+{% macro limit_input(name="limit", value=50) %}
+<div class="field">
+  <label for="{{ name }}">Sample limit (0 = all)</label>
+  <input type="number" name="{{ name }}" id="{{ name }}" min="0" max="50000" step="50" value="{{ value }}" />
+</div>
+{% endmacro %}

@@ -1,0 +1,52 @@
+{% macro gap_summary(report, chart_id="gap-count-chart") %}
+{% if report %}
+{% set ranking = report.get("ranking_weak_to_strong", []) %}
+{% set pc = report.get("per_category", {}) %}
+<div class="card">
+  <div class="metrics">
+    <div class="metric">
+      <div class="label">Samples</div>
+      <div class="value">{{ report.get("n_samples", 0) }}</div>
+    </div>
+    <div class="metric">
+      <div class="label">Confident</div>
+      <div class="value">{{ "%.1f"|format((report.get("confident_rate", 0) * 100)) }}%</div>
+    </div>
+    <div class="metric">
+      <div class="label">Weak → Strong</div>
+      <div class="value" style="font-size:1rem;">{{ ranking | join(" → ") if ranking else "—" }}</div>
+    </div>
+  </div>
+
+  {% if pc %}
+  {% set labels = pc.keys() | list %}
+  {% set values = [] %}
+  {% for cat in labels %}
+    {% if values.append(pc[cat].get("count", 0)) %}{% endif %}
+  {% endfor %}
+  <div class="chart-wrap">
+    <canvas id="{{ chart_id }}"
+      data-chart='{{ {"labels": labels, "values": values, "label": "Count"} | tojson }}'></canvas>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Cat</th><th>Title</th><th>Count</th><th>Share</th><th>Mean score</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cat, data in pc.items() %}
+      <tr>
+        <td>{{ cat }}</td>
+        <td>{{ data.get("title", "") }}</td>
+        <td>{{ data.get("count", 0) }}</td>
+        <td>{{ "%.1f"|format((data.get("share", 0) * 100)) }}%</td>
+        <td>{{ data.get("mean_score", 0) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

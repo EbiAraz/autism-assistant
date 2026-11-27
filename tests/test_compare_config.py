@@ -1,4 +1,4 @@
-import config
+from app.core import config
 
 
 def test_comparison_runs_are_five():
@@ -16,8 +16,7 @@ def test_comparison_matrix_matches_supervisor_plan():
         ("fa", "fa", "e5-large"),
     ]
     actual = [
-        (r["fact_lang"], r["dataset"], r["model_key"])
-        for r in config.COMPARISON_RUNS
+        (r["fact_lang"], r["dataset"], r["model_key"]) for r in config.COMPARISON_RUNS
     ]
     assert actual == expected
 

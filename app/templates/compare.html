@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "partials/selectors.html" import limit_input %}
+{% block title %}Compare Models · Autism Assistant{% endblock %}
+{% block content %}
+<h1>Compare Models</h1>
+<p class="caption">
+  Five runs — all use Persian facts × {English, English, English, Persian, Persian}
+  dataset × MiniLM / bge-m3 / e5-large.
+</p>
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>id</th><th>title</th><th>fact_lang</th><th>dataset</th><th>model_key</th></tr>
+    </thead>
+    <tbody>
+      {% for r in comparison_runs %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.title }}</td>
+        <td>{{ r.fact_lang }}</td>
+        <td>{{ r.dataset }}</td>
+        <td>{{ r.model_key }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" action="/compare" class="card">
+  <div class="grid-2">
+    <div>
+      {{ limit_input(value=form.limit) }}
+      <div class="field">
+        <label for="fa_path_choice">Persian dataset</label>
+        <select name="fa_path_choice" id="fa_path_choice"
+                onchange="document.getElementById('fa_custom_wrap').style.display = (this.value === 'custom') ? 'block' : 'none';">
+          <option value="production" {% if form.fa_path_choice == "production" %}selected{% endif %}>data/mentalchat16k_fa.jsonl</option>
+          <option value="sample" {% if form.fa_path_choice == "sample" %}selected{% endif %}>Tiny fixture (smoke test)</option>
+          <option value="custom" {% if form.fa_path_choice == "custom" %}selected{% endif %}>Custom path</option>
+        </select>
+      </div>
+      <div class="field" id="fa_custom_wrap" style="display: {% if form.fa_path_choice == 'custom' %}block{% else %}none{% endif %};">
+        <label for="fa_custom_path">Custom FA path</label>
+        <input type="text" name="fa_custom_path" id="fa_custom_path" value="{{ form.fa_custom_path or '' }}" />
+      </div>
+    </div>
+    <div>
+      <div class="field">
+        <label>Runs to execute</label>
+        {% for r in comparison_runs %}
+        <label style="display:block; margin-bottom:0.35rem;">
+          <input type="checkbox" name="only" value="{{ loop.index }}"
+            {% if loop.index in form.only %}checked{% endif %} />
+          {{ loop.index }}. {{ r.id }}
+        </label>
+        {% endfor %}
+      </div>
+      <div class="field">
+        <label>
+          <input type="checkbox" name="skip_existing" value="1" {% if form.skip_existing %}checked{% endif %} />
+          Skip runs with existing outputs
+        </label>
+      </div>
+      <button class="btn" type="submit">Run selected comparisons</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
